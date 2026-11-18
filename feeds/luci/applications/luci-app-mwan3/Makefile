@@ -21,7 +21,7 @@ PKG_MAINTAINER:=Aedan Renner <chipdankly@gmail.com> \
 # member even when IPv6 was working. luci.mk derives PKG_VERSION from git, so
 # bump PKG_RELEASE (default 1) to give the rebuilt ipk a distinct version and
 # force a reinstall over the stock file.
-PKG_RELEASE:=2
+PKG_RELEASE:=3
 
 include ../../luci.mk
 
