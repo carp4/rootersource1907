@@ -4,6 +4,8 @@
 . /lib/functions/network.sh
 . /lib/mwan3/mwan3.sh
 
+[ "$ACTION" = "ifup" ] || [ "$ACTION" = "ifdown" ] || [ "$ACTION" = "connected" ] || [ "$ACTION" = "disconnected" ] || exit 1
+
 mwan3_lock "$ACTION" "mwan3rtmon"
 
 config_load mwan3
