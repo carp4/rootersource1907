@@ -194,13 +194,15 @@ mwan3_init()
 }
 
 mwan3_lock() {
-	lock /var/run/mwan3.lock
+	exec 9>>/var/run/mwan3.lock
+	flock 9
 #	$LOG debug "$1 $2 (lock)"
 }
 
 mwan3_unlock() {
 #	$LOG debug "$1 $2 (unlock)"
-	lock -u /var/run/mwan3.lock
+	flock -u 9
+	exec 9>&-
 }
 
 mwan3_get_iface_id()
@@ -653,7 +655,7 @@ mwan3_rtmon()
 	if [ "${pid}" != "" ]; then
 		kill -USR1 "${pid}"
 	else
-		[ -x /usr/sbin/mwan3rtmon ] && /usr/sbin/mwan3rtmon &
+		[ -x /usr/sbin/mwan3rtmon ] && /usr/sbin/mwan3rtmon 9>&- &
 	fi
 }
 
@@ -675,7 +677,7 @@ mwan3_track()
 		kill -KILL "$pid" > /dev/null 2>&1
 	done
 	if [ -n "$track_ips" ]; then
-		[ -x /usr/sbin/mwan3track ] && /usr/sbin/mwan3track "$1" "$2" "$3" "$4" $track_ips &
+		[ -x /usr/sbin/mwan3track ] && /usr/sbin/mwan3track "$1" "$2" "$3" "$4" $track_ips 9>&- &
 	fi
 }
 
