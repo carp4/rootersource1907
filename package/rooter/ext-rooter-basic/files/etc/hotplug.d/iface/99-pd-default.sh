@@ -63,14 +63,13 @@ case "$ACTION" in
 	*) exit 0 ;;
 esac
 
-# Resolve the underlying device. network.$IF.device may itself be a logical
-# name ('@wanN'), which needs one more dereference. This is the same
-# dereference 50-z8102-wan6-mwan3 already does in this tree.
-dev=$(uci -q get network."$INTERFACE".device 2>/dev/null)
-case "$dev" in
-	@*) dev=$(uci -q get network."${dev#@}".device 2>/dev/null) ;;
-esac
-[ -n "$dev" ] || dev="$INTERFACE"
+# Resolve the device from netifd's own view of the interface. uci has no
+# device for dynamically created interfaces (wanN_6, CLATn): addv6() creates
+# them with `ubus call network add_dynamic` and never writes a config section,
+# so the old lookup fell through to dev="$INTERFACE" and matched no route.
+. /lib/functions/network.sh
+network_get_device dev "$INTERFACE"
+[ -n "$dev" ] || exit 0
 
 # No IPv6 default on this device means it is not a v6 uplink (yet), or has
 # withdrawn. Either way there is nothing to mirror.
