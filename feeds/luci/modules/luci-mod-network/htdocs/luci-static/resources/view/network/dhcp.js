@@ -275,7 +275,7 @@ return view.extend({
 			_('Write received DNS requests to syslog')).optional = true;
 
 		o = s.taboption('general', form.DynamicList, 'server', _('DNS forwardings'),
-			_('List of <abbr title="Domain Name System">DNS</abbr> servers to forward requests to'));
+			_('List of <abbr title="Domain Name System">DNS</abbr> servers to forward requests to. Public DNS recommended with MWAN3 loadbalancing/failover'));
 
 		o.optional = true;
 		o.placeholder = '/example.org/10.1.2.3';
