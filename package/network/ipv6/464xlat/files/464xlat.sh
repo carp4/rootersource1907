@@ -69,12 +69,18 @@ proto_464xlat_setup() {
 			esac
 			n=0
 			while [ $n -lt 3 ]; do
-				clat_reply=$(nslookup -type=aaaa -timeout=5 ipv4only.arpa "$clat_server" 2>/dev/null)
-				# Busybox nslookup prints "Address:" or "Address 1:"; take the
-				# last field and keep only IPv6 answers that are not the server.
-				clat_aaaa=$(echo "$clat_reply" | awk '/Address/ { print $NF }' \
-					| grep -E '^[0-9a-fA-F:]+$' | grep -v ':53$' \
-					| grep -v -F "$clat_server" | tail -n1)
+				# 19.07/21.02 carry the small lede nslookup: -q TYPE.
+				# 22.03 and later carry the big applet: -type=TYPE -timeout=N.
+				clat_reply=$(nslookup -q AAAA ipv4only.arpa "$clat_server" 2>/dev/null)
+				clat_aaaa=$(echo "$clat_reply" | tr ' \t' '\n\n' \
+					| grep -E '^[0-9a-fA-F]*:[0-9a-fA-F:]+$' \
+					| grep -v ':53$' | grep -v -F "$clat_server" | tail -n1)
+				if [ -z "$clat_aaaa" ]; then
+					clat_reply=$(nslookup -type=aaaa -timeout=5 ipv4only.arpa "$clat_server" 2>/dev/null)
+					clat_aaaa=$(echo "$clat_reply" | tr ' \t' '\n\n' \
+						| grep -E '^[0-9a-fA-F]*:[0-9a-fA-F:]+$' \
+						| grep -v ':53$' | grep -v -F "$clat_server" | tail -n1)
+				fi
 				[ -n "$clat_aaaa" ] && break
 				n=$((n + 1))
 			done
