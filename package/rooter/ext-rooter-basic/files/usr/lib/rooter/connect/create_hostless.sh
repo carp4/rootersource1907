@@ -367,8 +367,6 @@ addclat() {
 	# IPv6-only ECM: create the same CLAT<n> dynamic interface QMI/MBIM use.
 	# 464xlat.sh derives a per-modem ULA anycast from the name and registers
 	# 192.0.0.1/32 so mwan3 can find an IPv4 source on the tracked device.
-	# v19 uses mwan3 2.8.16: wan.family=ipv6 + CLAT enabled (NOT v22's
-	# wan enabled=0 / separate wan_6 member model).
 	. /lib/functions.sh
 	. /lib/netifd/netifd-proto.sh
 	log "Adding 464XLAT (CLAT) dynamic interface for IPv6-only modem"
@@ -382,9 +380,8 @@ addclat() {
 	ubus call network add_dynamic "$(json_dump)"
 
 	if [ -e /etc/config/mwan3 ]; then
-		uci set mwan3.wan$INTER.enabled=1
-		uci set mwan3.wan$INTER.family='ipv6'
 		uci set mwan3.CLAT$INTER.enabled=1
+		uci set mwan3.wan$INTER.enabled=0
 		uci commit mwan3
 		/usr/sbin/mwan3 restart
 	fi
@@ -812,7 +809,8 @@ if [ "$PRESERVE" = "1" ] && [ -n "$ifname" ]; then
 			# 192.0.0.1/32 + metric-5 default would break IPv4 on this SIM.
 			ifdown CLAT$INTER >/dev/null 2>&1
 			if [ -e /etc/config/mwan3 ]; then
-				uci set mwan3.wan$INTER.family='ipv4'
+				uci set mwan3.wan$INTER.enabled=1
+				uci set mwan3.wan${INTER}_6.enabled=1
 				uci set mwan3.CLAT$INTER.enabled=0
 				uci commit mwan3
 				/usr/sbin/mwan3 restart
@@ -1445,7 +1443,8 @@ else
 	# mirror this back to v22 once proven on hardware.
 	ifdown CLAT$INTER >/dev/null 2>&1
 	if [ -e /etc/config/mwan3 ]; then
-		uci set mwan3.wan$INTER.family='ipv4'
+		uci set mwan3.wan$INTER.enabled=1
+		uci set mwan3.wan${INTER}_6.enabled=1
 		uci set mwan3.CLAT$INTER.enabled=0
 		uci commit mwan3
 		/usr/sbin/mwan3 restart
